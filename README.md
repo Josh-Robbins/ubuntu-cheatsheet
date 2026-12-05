@@ -291,7 +291,7 @@ cut -d: -f1 /etc/passwd      # field 1, colon-delimited
 awk '{print $1, $3}' <file>  # print columns 1 and 3
 sed 's/old/new/g' <file>     # replace, print to stdout
 sed -i 's/old/new/g' <file>  # replace in place
-tr 'a-z' 'A-Z' < file      # translate characters      # translate characters
+tr 'a-z' 'A-Z' < file      # translate characters
 xargs                        # turn stdin into arguments
 ```
 
