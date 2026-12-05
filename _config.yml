@@ -2,9 +2,3 @@ title: Ubuntu Cheatsheet
 description: Practical terminal reference for Ubuntu 24.04 LTS and 26.04 LTS
 theme: jekyll-theme-cayman
 markdown: kramdown
-plugins:
-  - jekyll-relative-links
-relative_links:
-  enabled: true
-exclude:
-  - LICENSE.md
