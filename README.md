@@ -1,1541 +1,1271 @@
 # Ubuntu Cheatsheet
 
-This covers a wide assortment of quick references for the terminal/command-line. Additionally, near the bottom are more items for GUI and Troubleshooting.
+A practical, copy-paste reference for the Ubuntu terminal. Written for **Ubuntu 24.04 LTS and 26.04 LTS**, but nearly everything here works on any systemd-based Debian/Ubuntu release.
+
+> **Conventions**
+> - Commands that need root are shown with `sudo`.
+> - `<angle brackets>` are placeholders — replace them, don't type them.
+> - `$(...)` runs the inner command first.
+> - Every section links back to the [Table of Contents](#table-of-contents).
+
+---
 
 # Table of Contents
-- [Basics](#basics)
-- [Apt](#apt)
-  - [Apt Install](#apt-install)
-  - [Apt Update](#apt-update)
-  - [Apt Upgrade](#apt-upgrade)
-  - [Apt Remove](#apt-remove)
+
+- [Getting System Info](#getting-system-info)
+- [Package Management](#package-management)
+  - [apt](#apt)
+  - [dpkg](#dpkg)
+  - [snap](#snap)
   - [Apt Lock Error](#apt-lock-error)
-- [Listing and Navigating](#listing-and-navigating)
-- [Users](#users)
-- [Groups](#groups)
-- [Permissions](#permissions)
-    - [Easy Permissions](#easy-permissions)
-    - [Octal Permissions](#octal-permissions)
-    - [Octal Examples](#octal-examples)
-    - [Preserve Group Permissions](#preserve-group-permissions)
-- [OS Details](#os-details)
-    - [Operating System](#operating-system)
-    - [CPU Info](#cpu-info)
-    - [Usage Info](#usage-info)
-    - [Disk Space](#disk-space)
-    - [System Processes](#system-processes)
-    - [IP Address](#ip-address)
-    - [GUI Processes](#gui-processes)
-    - [CLI Processes](#cli-processes)
-- [Kernal](#kernal)
-    - [Remove Old Kernals](#remove-old-kernals)
-- [List all Keybindings](#list-all-keybindings)
-    - [See Keypressed](#see-keypressed)
-- [OS Shutdown](#os-shutdown)
-- [Crontab](#crontab)
-- [Services](#services)
-    - [Autostart](#autostart)
-    - [Remove Autostart](#remove-autostart)
-    - [Autostart Daemons](#autostart-daemons)
-    - [SystemD Commands](#systemd-commands)
-- [System State](#system-state)
-- [Processes](#processes)
-- [Bash](#bash)
-    - [Bash Paths](#bash-paths)
-    - [Add to Path](#add-to-path)
-    - [Bash Completions](#bash-completions)
-    - [Fix Broken Bash Completions](#fix-broken-bash-completions)
-    - [Log Script from Bash](#log-script-from-bash)
-- [Finding Files](#finding-files)
-- [Find in Files (GREP)](#find-in-files-grep)
-    - [Pipe Grep](#pipe-grep)
-- [Reading Files](#reading-files)
-- [Downloading Files](#downloading-files)
-    - [Using Wget](#using-wget)
-    - [Using cURL](#using-curl)
-- [Compressing and Uncompressing Files](#compressing-and-uncompressing-files)
-    - [Compressing Files](#compressing-files)
-    - [Decompressing Files](#decompressing-files)
-- [SCP](#scp)
-    - [Download from server to local](#download-from-server-to-local)
-    - [Upload from local to server](#upload-from-local-to-server)
-- [SSH](#ssh)
-    - [Connecting to a server](#connecting-to-a-server)
-    - [SSH Permissions](#ssh-permissions)
-    - [Using the Config](#using-the-config)
-    - [SSH to PEM](#ssh-to-pem) 
-- [Firewall](#firewall)
-    - [UFW Status](#ufw-status)
-    - [UFW Enable/Disable](#ufw-enabledisable)
-    - [UFW Example Customization](#ufw-example-customization)
-    - [UFW More Options](#ufw-more-options)
-    - [UFW Deleting Rules](#ufw-deleting-rules)
-    - [UFW Reset Rules](#ufw-reset-rules)
-- [Regex](#regex)
-    - [Regex Examples](#regex-examples)
-- [MySQL](#mysql)
-    - [Connecting](#connecting)
-    - [Exporting Database to SQL](#exporting-database-to-sql)
-    - [Importing SQL Files](#importing-sql-files)
-    - [Exporting Compressed Database](#exporting-compressed-database)
-    - [Importing Compressed Database](#importing-compressed-database)
-    - [Get Database Encoding](#get-database-encoding)
-    - [Get Table Encoding](#get-table-encoding)
-    - [Get Column Encoding](#get-column-encoding)
-    - [Fix Broken Characters](#fix-broken-characters)
+- [Files and Navigation](#files-and-navigation)
+- [Reading and Searching](#reading-and-searching)
+  - [Reading Files](#reading-files)
+  - [find](#find)
+  - [grep](#grep)
+  - [Text Processing](#text-processing)
+- [Users, Groups, Permissions](#users-groups-permissions)
+  - [Users](#users)
+  - [Groups](#groups)
+  - [Permissions](#permissions)
+  - [Octal Permissions](#octal-permissions)
+  - [Preserve Group Permissions](#preserve-group-permissions)
+- [Processes and Resources](#processes-and-resources)
+- [Disk and Storage](#disk-and-storage)
+- [Networking](#networking)
+  - [Addresses and Routes](#addresses-and-routes)
+  - [Ports and Connections](#ports-and-connections)
+  - [DNS](#dns)
+  - [Downloading Files](#downloading-files)
+  - [Wi-Fi and Connections](#wi-fi-and-connections)
+  - [Netplan](#netplan)
+  - [Firewall (ufw)](#firewall-ufw)
+- [Services, Timers and Logs](#services-timers-and-logs)
+  - [systemctl](#systemctl)
+  - [journalctl](#journalctl)
+  - [Timers](#timers)
+  - [cron](#cron)
+- [SSH and Remote Access](#ssh-and-remote-access)
+  - [Connecting](#connecting)
+  - [Keys](#keys)
+  - [The SSH Config File](#the-ssh-config-file)
+  - [scp and rsync](#scp-and-rsync)
+- [Archives and Compression](#archives-and-compression)
 - [Git](#git)
-    - [Populate a Repository](#populate-a-repository)
-    - [Add or Remove Files](#add-or-remove-files)
-    - [Ignoring files](#ignoring-files)
-    - [Create a Branch](#create-a-branch)
-    - [Switch Branches](#switch-branches)
-    - [Pull One File From Another Branch](#pull-one-file-from-another-branch)
-    - [Create a Tag](#create-a-tag)
-    - [Remove a Tag](#remove-a-tag)
-    - [Clone a Respository](#clone-a-repository)
-    - [Current Status](#current-status)
-    - [Commit Log and Show](#commit-log-and-show)
-    - [Reset Hard](#reset-hard)
-    - [Prune](#prune)
 - [Docker](#docker)
-    - [Docker Compose](#docker-compose)  
-    - [Test Box Run](#test-box-run)
-    - [See Running Containers](#see-running-containers)
-    - [Run Container Interactively](#run-container-interactively)
-    - [Remove Container](#remove-container)
-    - [Bulk Remove Containers](#bulk-remove-containers)
-    - [Webserver Test Run](#webserver-test-run)
-    - [Stop Container](#stop-container)
-    - [Get New Docker Image](#get-new-docker-image)
-    - [Create Docker Image](#create-docker-image)
-    - [Remove Docker Image](#remove-docker-image)
-    - [Pushing Images](#pushing-images)
-- [Installing GUI's](#installing-guis)
-  - [Unity](#unity)
-  - [XUbuntu](#xubuntu)
-  - [Cinnamon - Linux Mint](#cinnamon-linux-mint)
-  - [GNOME](#gnome)
-  - [KDE](#kde)
-  - [LXQT](#lxqt)
-  - [Pantheon - ElementaryOS](#pantheon-elementaryos)
-  - [XFCE](#xfce)
+- [Databases](#databases)
+  - [MySQL and MariaDB](#mysql-and-mariadb)
+  - [PostgreSQL](#postgresql)
+- [Bash and Scripting](#bash-and-scripting)
+- [Security and Updates](#security-and-updates)
 - [Troubleshooting](#troubleshooting)
-    - [Ubuntu Infinite Login](#ubuntu-infinite-login)
+- [Quick Reference](#quick-reference)
 - [Linux Facts](#linux-facts)
 
-# Basics
-***
-[(Back to Top)](#table-of-contents)
-```
-:x                  (Anytime you are in VIM, MAN page, LESS, etc, this is how you exit)
+---
 
-whereis bash        (find absolute location of bash, or any file)
-whatis ls           (tells you about the command)
-man ls              (manual to give you a list of all command arguments for any command)
-locate crontab      (I like mlocate more)
-which python        (location of a program)
-clear               (dlears the terminal)
-date                (current datetime)
-echo                (output to terminal)
-env                 (See environment variables)
-hostname            (See your hostname)
+# Getting System Info
+
+**Version and host**
+```bash
+cat /etc/os-release          # distro name and version (always available)
+hostnamectl                  # hostname, OS, kernel, architecture
+lsb_release -a               # if the lsb-release package is installed
+uname -a                     # kernel version
+uname -r                     # kernel version only
 ```
 
-# Apt
-***
-[(Back to Top)](#table-of-contents)
-Apt (Or Aptitude) is the package manager for Ubuntu to manage packages and remove them.
-
-> Tip: You can use the `-y` flag in any apt command to skip the `[Y/n]` dialog.
-
-### Apt Install
-You need super user permissions, or `sudo` before the command.
-To install packages, let's use an example such as ruby which should have a list of items.
-```
-sudo apt-get install rub<TAB>  ; Press the tab key to see a list, type :q to exit the list
-sudo apt-get install ruby2.3
+**Hardware and resources**
+```bash
+nproc                        # number of CPU threads
+lscpu                        # CPU model, cores, flags
+free -h                      # memory and swap, human readable
+cat /proc/meminfo            # detailed memory
+lsblk -f                     # disks, partitions, filesystems, UUIDs
+sensors                      # CPU temperature (package: lm-sensors)
 ```
 
-### Apt Update
-This updates the sources list located in `/etc/apt/sources.list.d/` which is where the OS knows where to download files from. You will do this time to time if it's been a while.
-
-```
-sudo apt-get update
-```
-
-### Apt Upgrade
-This will upgrade packages that have newer versions.
-
-```
-sudo apt-get upgrade
+**Time and locale**
+```bash
+date                         # current date/time
+timedatectl                  # timezone, NTP sync status
+sudo timedatectl set-timezone America/New_York
+locale                       # current locale settings
 ```
 
-### Apt Remove
-Removing a package is quite simple. However, this will not remove configuration files, so if you were to re-install it they would be preserved. You would use `apt-get purge ruby2.3*` to purge all files.
-```
-sudo apt-get remove ruby2.3
+**Shutdown and reboot**
+```bash
+shutdown -h now              # power off now
+shutdown -h +10              # power off in 10 minutes
+shutdown -r now              # reboot now
+systemctl reboot
+systemctl poweroff
 ```
 
-### Apt Lock Error
-If you get an error such as `Unable to lock the administration directory (/var/lib/dpkg/) is another process`, follow these steps:
-- Make sure you are not logged in as another user running apt
-- Delete the lock and archive file files:
-  - `sudo rm /var/lib/apt/lists/lock`
-  - `sudo rm /var/cache/apt/archives/lock`
-  - `sudo dpkg --configure -a`
-- If nothing works, attempt rebooting the server
-
-# Listing and Navigating
-***
 [(Back to Top)](#table-of-contents)
 
-```
-; Navigating
-ls                  (list files)
-ls -la              (list all files, permissions, and hidden too)
-pwd                 (print working directory)
-cd ..               (go down a directory)
-cd /                (go to lowest level)
-cd ~                (go to logged in user's home)
-cd /var/www         (go to absolute path)
+---
 
-; Manage Files and Folders
-mkdir <dir>         (create a directory)
-rmdir <dir>         (remove an empty directory)
-rm -rf <dir>        (remove a directory with contents)
-touch <file>        (create an empty file)
-mv <file> <loc>     (move file from location to new location)
-cp <file> <loc>     (copy file from location to new location)
-mv <dir> <loc>      (move directory from location to new location)
-cp -R <dir> <loc>   (copy directory from location to new location)
+# Package Management
 
-; Reading Files
-cat <file>          (read entire file)
-head <file>         (read top of a file)
-head <file> -n 20   (read top of file 20 lines)
-tail <file>         (read bottom of a file)
-tail <file> -n 20   (read bottom of file 20 lines)
-tail <file> -f      (stream file as it's updated, eg: an error log)
+## apt
+
+`apt` is the friendly front-end to `dpkg` and is what you type at the terminal. Use `apt-get` in scripts — its output is stable and scriptable.
+
+```bash
+sudo apt update                  # refresh the package index
+sudo apt upgrade                 # upgrade installed packages
+sudo apt full-upgrade            # upgrade, allowing removals (kernel/DE changes)
+sudo apt install <package>       # install (add -y to skip the prompt)
+sudo apt remove <package>        # remove, keep config files
+sudo apt purge <package>         # remove including config files
+sudo apt autoremove --purge      # clean up unused dependencies
 ```
 
+**Finding things**
+```bash
+apt search <term>                # search names and descriptions
+apt show <package>               # details, version, dependencies
+apt list --installed             # everything installed
+apt list --upgradable            # what an upgrade would change
+apt-cache policy <package>       # installed vs candidate version
+dpkg -l | grep <package>         # which version is installed
+```
 
-# Users
-***
+**Hold or unhold a version** (stop it being upgraded)
+```bash
+sudo apt-mark hold <package>
+sudo apt-mark unhold <package>
+```
+
+> Tab completion works on package names: `sudo apt install rub<TAB>`.
+
+## dpkg
+
+`dpkg` works with `.deb` files directly and never resolves dependencies.
+
+```bash
+sudo dpkg -i ./package.deb       # install a local .deb
+sudo dpkg -r <package>           # remove
+sudo apt -f install              # fix missing dependencies after dpkg -i
+dpkg -L <package>                # list files a package installed
+dpkg -S /path/to/file            # which package owns this file
+```
+
+## snap
+
+Snaps are self-contained packages, installed and refreshed independently of `apt`.
+
+```bash
+snap list                        # installed snaps
+sudo snap install <name>         # install (add --classic for classic confinement)
+sudo snap refresh                # update all snaps
+sudo snap refresh <name>         # update one
+sudo snap remove <name>
+```
+
+Snap changes are automatic; see the schedule with `snap refresh --time`.
+
+## Apt Lock Error
+
+`Unable to lock the administration directory (/var/lib/dpkg/) is another process` means another apt process is running.
+
+```bash
+# 1. Find and wait for it (do NOT delete lock files while it runs)
+ps aux | grep -E 'apt|dpkg'
+sudo systemctl stop unattended-upgrades   # if it is the culprit
+
+# 2. Only if no apt/dpkg process exists, clear stale locks
+sudo rm /var/lib/apt/lists/lock
+sudo rm /var/cache/apt/archives/lock
+sudo dpkg --configure -a
+sudo apt update
+```
+
 [(Back to Top)](#table-of-contents)
 
+---
+
+# Files and Navigation
+
+```bash
+pwd                          # print working directory
+ls -la                       # all files, long format, hidden included
+ls -lah                      # ...with human-readable sizes
+cd ..                        # up one level
+cd ~                         # home directory
+cd -                         # previous directory
 ```
-su - username       (switch users)
-sudo su             (switch to root)
 
-passwd              (change logged in users password)
-passwd username     (change another users password)
-
-useradd -m -s /bin/bash username
-usermod -a -G existing_group existing_user
-
-who                 (show all logged in users)
-whoami              (show which user you are)
+**Create, move, copy, delete**
+```bash
+mkdir <dir>                  # create a directory (-p creates parents)
+touch <file>                 # create an empty file / update timestamp
+cp <file> <dest>
+cp -r <dir> <dest>           # recursive copy
+mv <file> <dest>             # move or rename
+rm <file>
+rm -r <dir>                  # recursive
+rm -rf <dir>                 # recursive, no prompt (be careful)
 ```
 
-# Groups
-***
+**Links**
+```bash
+ln -s /target /path/to/link  # symlink
+ln /target /path/to/link     # hard link
+readlink -f <link>           # resolve a symlink to its target
+```
+
+**Sizes and inspection**
+```bash
+du -sh <dir>                 # total size of a directory
+du -sh * | sort -h           # biggest items in the current directory
+stat <file>                  # timestamps, permissions, inode
+file <file>                  # what kind of file is this
+```
+
 [(Back to Top)](#table-of-contents)
 
-Do not delete groups you don't know what they are used for, that's dangerous!
+---
+
+# Reading and Searching
+
+## Reading Files
+
+```bash
+cat <file>                   # print the whole file
+less <file>                  # scrollable viewer (q to quit, / to search)
+head -n 20 <file>            # first 20 lines
+tail -n 20 <file>            # last 20 lines
+tail -f <file>               # follow a growing file (logs)
+tail -f <file> | grep ERROR  # follow and filter
+wc -l <file>                 # count lines
 ```
-groups                      (see what groups current user belongs to)
-groupadd name               (create a group)
-groupadd -g 900 name        (create a group with custom GroupID aka gid)
 
-groupdel name               (delete a group)
-useradd <group>             (add current user to a group)
-usermod -aG <group> <user>  (append any user to an additional group)
+## find
 
-cat /etc/group              (list all groups)
-cut -d: -f1 /etc/group      (list all groups, cleaner)
+```bash
+find . -name "*.log"                     # by name
+find /var -iname "*.LOG"                 # case-insensitive
+find . -type f -name "*.tmp"             # files only (-type d for directories)
+find . -type f -size +50M                # larger than 50 MB
+find . -type f -mtime -7                 # modified in the last 7 days
+find /tmp -type f -empty                 # empty files
+find . -type f -name "*.bak" -delete     # delete matches
+find . -type f -name "*.sh" -exec chmod +x {} \;
+find . -type f -printf '%s %p\n' | sort -nr | head   # biggest files
 ```
 
-# Permissions
-***
+## grep
+
+Global regular expression print.
+
+```bash
+grep "pattern" <file>
+grep -i "pattern" <file>             # case-insensitive
+grep -rn "pattern" <dir>             # recursive, with line numbers
+grep -rl "pattern" <dir>             # only filenames
+grep -c "pattern" <file>             # count of matching lines
+grep -w "is" <file>                  # whole words only
+grep -v "pattern" <file>             # invert (lines that don't match)
+grep --include=*.py -rn "import" .   # limit to file types
+grep -E "error|warning" <file>       # extended regex (or egrep)
+```
+
+**Piping**
+```bash
+ps aux | grep nginx
+journalctl -u nginx | grep -i error
+```
+
+> Prefer `pgrep nginx` / `pidof nginx` over `ps | grep` — they don't match themselves.
+
+## Text Processing
+
+```bash
+sort <file>                  # sort lines
+sort -u <file>               # sort and remove duplicates
+sort -k2 -n <file>           # sort numerically on field 2
+uniq -c                      # count adjacent duplicates (pipe from sort)
+cut -d: -f1 /etc/passwd      # field 1, colon-delimited
+awk '{print $1, $3}' <file>  # print columns 1 and 3
+sed 's/old/new/g' <file>     # replace, print to stdout
+sed -i 's/old/new/g' <file>  # replace in place
+tr 'a-z' 'A-Z' < file      # translate characters      # translate characters
+xargs                        # turn stdin into arguments
+```
+
+**Example: the 10 largest files under a directory**
+```bash
+find . -type f -printf '%s %p\n' | sort -nr | head -10 | awk '{printf "%.1f MB  %s\n", $1/1048576, $2}'
+```
+
 [(Back to Top)](#table-of-contents)
 
-There are two ways to manage permissions, one is by text the other is by an octal value.
+---
 
-### Easy Permissions
-```
-; Change Mode
-; Options: (O)wner (U)sers (G)roup or (A)ll
-; File:    Owner: rwx, Group: rwx, User: rwx
-; Misc:    Besides rwx there is: 
-;          s = setuid of owner for old/new files
+# Users, Groups, Permissions
 
-; Single File read/write permissions
-chmod g+rw file
-chmod og+rw file.txt
+## Users
 
-; Change Ownership
-chown user:group files_or_folder
-chgrp group files_or_folder
+```bash
+whoami                       # current user
+who                          # logged-in users
+id                           # uid, gid, groups
+id <user>                    # another user's ids
 
-; Recursively:
-chown -R user:group files_or_folder
-chgrp -R group files_or_folder
-chmod -R og+rw files_or_folder
-chmod -R g+s files_or_folder
+sudo adduser <user>          # interactive user creation (recommended)
+sudo useradd -m -s /bin/bash <user>   # non-interactive
+sudo usermod -aG <group> <user>       # append to a group (-a is essential)
+sudo deluser <user> group <group>     # remove from a group
+sudo passwd <user>           # set a password
+sudo userdel -r <user>       # delete user and home directory
+su - <user>                  # switch user with their environment
+sudo -i                      # root shell
+sudo -u <user> <command>     # run one command as another user
 ```
 
-### Preserve Group Permissions
-A fantastic way to structure your users is within groups. A common example would be your `www-data` group.
-If I have a user `jesse`, I can add him with `sudo usermod -aG www-data jesse`. 
+## Groups
 
-After adding any users I would like, I want to have a folder where all the members of the `www-data` group
-can read/write a folder. If they are using git, I also want the permissions to stay the same, meaning if they
-pull the permissions will not change. 
-
-To accomplish this, here is an example:
+```bash
+groups                       # groups for the current user
+getent group <group>         # members of a group
+sudo groupadd <group>
+sudo groupadd -g 900 <group> # with a specific gid
+sudo groupdel <group>
+cut -d: -f1 /etc/group       # list all group names
 ```
+
+> Never delete a group you don't recognise — system groups control access to devices and services.
+
+## Permissions
+
+```bash
+ls -l <file>                 # -rw-r--r-- owner group others
+```
+
+| Symbol | Meaning |
+|---|---|
+| `r` `w` `x` | read, write, execute |
+| `-` | no permission |
+| `s` | setuid/setgid |
+| `t` | sticky bit (only owner can delete, e.g. `/tmp`) |
+
+**Symbolic mode**
+```bash
+chmod u+x <file>             # owner can execute
+chmod g+rw <file>            # group read/write
+chmod o-rwx <file>           # remove all access for others
+chmod -R g+rw <dir>          # recursive
+chown <user>:<group> <file>  # change owner and group
+chown -R <user>:<group> <dir>
+chgrp <group> <file>
+```
+
+## Octal Permissions
+
+Each digit is owner / group / others, summed from:
+
+```
+4 = read (r)
+2 = write (w)
+1 = execute (x)
+```
+
+| Octal | Symbolic | Meaning |
+|---|---|---|
+| `600` | `rw-------` | private file |
+| `644` | `rw-r--r--` | normal file |
+| `664` | `rw-rw-r--` | group-writable file |
+| `700` | `rwx------` | private directory/script |
+| `755` | `rwxr-xr-x` | executable / public directory |
+| `775` | `rwxrwxr-x` | group-writable directory |
+| `777` | `rwxrwxrwx` | everyone, everything (avoid) |
+
+```bash
+chmod 644 <file>
+chmod 755 <script.sh>
+chmod 600 ~/.ssh/id_ed25519
+```
+
+## Preserve Group Permissions
+
+For shared directories, keep new files in the same group and keep group access intact. `g+s` sets the setgid bit so new files inherit the directory's group.
+
+```bash
 sudo chown -R deploy:www-data /var/www
 sudo chmod -R g+rws /var/www
 ```
 
-The `g+s` sets the file(s)/folder(s) a gid (`setgid`) so that new files will inherit the original group!
+For a git working copy shared between users, also make git avoid mode changes:
 
-### Octal Permissions
-You may have seen this a lot, you can use octal or decimal (begins with a 0) to do the same thing.
-```
-Permissions:
-0 = None
-1 = Execute (e)
-2 = Write (w)
-4 = Read (r)
+```bash
+git config core.sharedRepository group
 ```
 
-- There are 3 Permission types (Read, Write, Execute), or 4 if you count "None".
-- There are 3 Sets: Owner/User/Group (In that order)
-- So if you did `chmod 700 file.txt` it would allow the user to Read, Write and Execute
-  - Because `7` is the total of `4 + 2 + 1`
-
-### Octal Examples
-```
-chmod 600 file.txt – Owner Read, Write
-chmod 660 file.txt – Owner Read, Write; User Read, Write
-chmod 770 file.txt – Owner Read, Write, Execute
-chmod 770 file.txt – Owner Read, Write, Execute; User Read, Write, Execute
-chmod 666 file.txt – All Read, Write
-chmod 777 file.txt – All Read, Write, Execute
-```
-
-# OS Details
-***
 [(Back to Top)](#table-of-contents)
 
-Get fundamental information about your OS with the following commands, you may have to run them as `sudo`, eg: `sudo lsb_release -a`.
+---
 
-##  Operating System
+# Processes and Resources
 
-```
-lsb_release
-lsb_release -a
-lsb_release -as     # Short Information
-lsb_release --help
-```
+```bash
+ps aux                       # every process, full detail
+ps -ef                       # standard UNIX format
+ps -efH                      # tree view
+ps aux --sort=-%mem | head   # top memory consumers
+pstree -p                    # process tree with PIDs
 
-### CPU Info
+top                          # live view (q to quit, M sort by memory)
+htop                         # friendlier top (sudo apt install htop)
+top -u www-data              # one user's processes
 
-```
-nproc               # How many Processing Units
-cpuid               # Must install cpuid from terminal
-cat /proc/cpuinfo   # Lots of info
-```
-
-### Usage Info
-
-```
-free -h             # Human readable, or do --help for options
-vmstat -s
-cat /proc/meminfo   # Lots of info
+pgrep -a nginx               # find processes by name
+pidof nginx                  # pid of an exact program name
 ```
 
-### Disk Space
-
-```
-df
-df -B MB    (In Megabtyes, KB for Kilobytes, GB for Gigabytes)
-```
-
-### System Processes
-
-```
-top
-htop  # If you installed it
+**Signals**
+```bash
+kill <pid>                   # SIGTERM (15) - ask it to stop
+kill -9 <pid>                # SIGKILL - force, no cleanup
+kill -HUP <pid>              # SIGHUP (1) - reload config for many daemons
+pkill -f "pattern"           # kill by matching the full command line
+killall nginx                # kill by exact name
 ```
 
-### IP Address
-Your IP is after `inet addr`. If you are connect via ethernet it's under `eth0 (Ethernet)` otherwise, wirelessly it is likely under `wlan0 (Wireless LAN)`.
+Common signals: `1` HUP, `2` INT (Ctrl+C), `9` KILL, `15` TERM, `18` CONT, `19` STOP.
 
-```
-ifconfig
-ip
-ip addr show
-ip addr show wlan
-ip addr show eth0
-```
-
-### GUI Processes
-
-```
-gnome-system-monitor
+**Background jobs**
+```bash
+<command> &                  # run in background
+jobs                         # list this shell's jobs
+fg %1                        # bring job 1 to the foreground
+bg %1                        # resume job 1 in the background
+nohup <command> > out.log 2>&1 &   # survive logout
+disown                       # detach from the shell
 ```
 
-### CLI Processes
-```
-top
-htop     (My favorite, sudo apt-get install htop)
-nmon
+**What is using a file or port**
+```bash
+lsof /path/to/file           # processes with the file open
+lsof -i :8080                # processes on port 8080
+sudo ss -tulpn               # all listening sockets with process names
 ```
 
-# List all Keybindings
-***
 [(Back to Top)](#table-of-contents)
 
-```
-gsettings list-recursively  org.gnome.desktop.wm.keybindings | sort | more
+---
+
+# Disk and Storage
+
+```bash
+df -h                        # free space per filesystem
+df -hT                       # ...including filesystem type
+du -sh <dir>                 # directory size
+du -sh * | sort -h           # what is big here
+lsblk -f                     # block devices, filesystems, UUIDs
+sudo fdisk -l                # partition tables
+sudo blkid                   # UUIDs and labels
+findmnt                      # mounted filesystems as a tree
 ```
 
-### See Keypressed
+**Mount a USB drive**
+```bash
+lsblk                        # find the device, e.g. /dev/sdb1
+sudo mkdir -p /mnt/usb
+sudo mount /dev/sdb1 /mnt/usb
+sudo umount /mnt/usb         # unmount before unplugging
+```
+
+**Filesystem checks and repairs** (never on a mounted filesystem)
+```bash
+sudo fsck -f /dev/sdb1
+sudo e2fsck -f /dev/mapper/vg-root
+```
+
+**Usage by directory, sorted**
+```bash
+sudo du -xh --max-depth=1 / | sort -h | tail -20
+```
+
+**Images and copies**
+```bash
+sudo dd if=/dev/sdb of=/backup/sdb.img bs=4M status=progress   # clone a disk
+sudo dd if=image.iso of=/dev/sdc bs=4M status=progress oflag=sync  # write an ISO to USB
+```
+
+> `dd` has no undo. Double-check `if=` and `of=` before pressing Enter.
+
 [(Back to Top)](#table-of-contents)
 
-```
-xev
-
-; Or for a lot of details:
-
-xev | grep KeyPress
-```
-
-# Kernal
-***
-[(Back to Top)](#table-of-contents)
-
-The Kernal is the lowest level item that ties everything together from hardware to software.
-Without a kernal you cannot do anything on linux.
-
-### Remove Old Kernals
-
-See What version you are currently using 
-```
-sudo uname -a
-```
-
-See all the Kernals on the OS
-```
-sudo dpkg --get-selections | grep linux  
-```
-
-The BYOBU is quite nice
-```
-sudo apt install byobu 
-sudo purge-old-kernels
-```
-
-# OS Shutdown
-***
-[(Back to Top)](#table-of-contents)
-```
-shutdown
-reboot
-shutdown -h now
-shutdown -h +10     (shutdown 10 mins)
-shutdown -r now     (reboot now)
-```
-
-# Crontab
-***
-[(Back to Top)](#table-of-contents)
-```
-crontab -e              (edit crontab for current user)
-crontab -l              (list crontab for other user)
-crontab -u jesse -l     (see crontabs for specific user)
-```
-
-# Services
-***
-[(Back to Top)](#table-of-contents)
-
-## Service Commands
-Use the service command *(Requires sudo)*
-```
-service ssh status      (service status)
-service --status-all    (all services status)
-```
-
-
-Almost every service has the following commands, some may have more like apache `graceful-restart`:
-```
-service servicename start
-service servicename stop
-service servicename restart
-service servicename status
-service servicename force-reload
-```
-
-## Autostart
-
-Add Service links:
-```
-sudo update-rc.d servicename defaults
-```
-
-Whether you get a warning if they already exist or not, enable it now:
-```
-sudo update-rc.d servicename enable
-```
-
-## Remove Autostart
-Pass the Force flag
-```
-sudo update-rc.d -f servicename remove
-```
-
-
-## Autostart Daemons
-
-There is are several startup popular daemons: 
-- CentOS uses SystemV 
-- Ubuntu 14 uses Upstart
-- Ubuntu 14.10+ uses SystemD (15, 16, 17..)
-
-Focus on **SystemD**. 
-
-## SystemD Commands
-This would only apply to Ubuntu 14.10+, otherwise you would use Upstart.
-
-```
-systemctl     <-- You'll use this more often 
-journalctl    <-- You'll use this more often
-update-rc.d   <-- You'll use this more often
-                  --------------------------
-                  Installs/Removes System-V style init script links
-                  Note: System-V Style, but it's really SystemD. (Confusing huh?)
-
-                  "NNname" is the runlevel, lower means startup sooner
-                  ----------------------------------------------------
-                  The Location is: /etc/rcrunlevel.d/NNname  
-                  The Target is:   /etc/init.d/name.
-notify 
-analyze 
-cgis 
-cgtop 
-loginctl 
-nspawn
-```
-
-# System State
-***
-[(Back to Top)](#table-of-contents)
-```
-uname -a (get linux info)
-
-top (See running processes/system status, I suggest installing `htop`)
-top -u www-data
-htop -u www-data
-
-df          (display disk space in bytes, default)
-df -h       (display disk space human readable)
-df -Th      (display disk space with partitions)
-
-free (see memory used)
-free -g (in gigabytes)
-```
-
-# Processes
-***
-[(Back to Top)](#table-of-contents)
-```
-ps -ef | more       (current running processes)
-ps -efH | more      (current running processes in a tree)
-
-ps -ef | grep vim   (find vim process id)
-kill -9 <id>        (no brackets)
-```
-
-# Bash
-***
-[(Back to Top)](#table-of-contents)
-
-Bash is my shell of choice, which is why I have a `.bashrc` file.
-
-### Bash Paths
-
-Executables and commands are automatically in the path, see your path with:
-```
-echo $PATH
-```
-
-### Add to Path
-
-```
-# I suggest editing your ~/.profile
-
-vim ~/.profile
-if [ -d "/path/to/your/bin" ] ; then
-  PATH="$PATH:/path/to/your/bin"
-fi
-```
-
-*Note: Order of Linux Reading files: ~/.bash_profile, ~/.bash_login, and ~/.profile, so don't try to use a ~/.profile variable within ~/.bash_profile*
-
-### Bash Completions
-
-The locations for bash completio0ns can be found at:
-```
-cd /usr/share/bash-completion/completions.d/
-cd /etc/bash_completions.d/
-```
-
-### Fix Broken Bash Completions
+---
 
-```
-sudo apt-get install --reinstall bash-completion
-```
-
-### Log Script from Bash
-At the top of your file, find the executable you are using one of these, eg:
-```
-which bash     # /usr/bin/bash
-which python   # /usr/bin/python
-which php      # /usr/bin/php
-```
-
-At the top of your [shebang](https://en.wikipedia.org/wiki/Shebang_(Unix)) for the executable file add:
-
-```
-#!/bin/bash
-#!/usr/bin/php
-#!/usr/bin/python
-```
-
-make sure to `+x` it:
-```
-chmod +x app.sh
-chmod +x app.php
-chmod +x app.py
-```
-
-You can then run the script via Bash:
-```
-/scripts/app.sh >> /scripts/output.log 2>&1
-/scripts/app.php >> /scripts/output.log 2>&1
-/scripts/app.py >> /scripts/output.log 2>&1
-```
-
-You could even crontab it the same way:
-```
-*/10 * * * * app.php >> /output.log 2>&1
-*/10 * * * * app.py >> /output.log 2>&1
-```
-
-# Finding Files
-***
-[(Back to Top)](#table-of-contents)
-
-Generally the following arguments are as follows:
-- `-type f` file
-- `-type d` directory
-- `-iname` case insensistive (book.txt would the same as BOOK.TXT)
-- `*` is a wildcard to find anything, usually you put it at the start or end of a filename.
-```
-find . -name tecmint.txt
-find /home -name tecmint.txt
-find /home -iname tecmint.txt                        (case ignore)
-find / -type d -name Tecmint                         (directory)
-find . -type f -perm 0777 -print (with perms)
-find / -type f ! -perm 777 (find without)
-find . -type f -name "tecmint.txt" -exec rm -f {} \; (find and remove a file)
-find . -type f -name "*.txt" -exec rm -f {} \;       (find and remove multiple)
-find /tmp -type f -empty                             (Find empty files)
-find /tmp -type d -empty                             (find empty directories)
-find / -size +50M -size -100M (findby swize)
-```
-
-# Find in Files (GREP)
-***
-[(Back to Top)](#table-of-contents)
-
-GREP means: Global Regular Expression Pattern (or Parser)
-
-Some common GREP flags:
-- `-r` is Recursive
-- `-n` is Line Number
-- `-w` Match the whole word
-- `-l` is lowercase only
-- `-c` supresses normal output and counts number of matching lines
-
-```
-grep -rn /path - "pattern_or_string"
-
-; Output results to File
-grep -rnw /path - "pattern_or_string" > output.txt
-```
-
-Look only in certain filetypes
-```
-; notice I used a regex ^ starts with, you can use a string or regex
-grep --include=*.sh '^mysql' ./
-```
-
-More Examples:
-```
-grep "hello" file.txt (if in file)
-grep "hello" files*  (if in many files)
-grep -i "hello"  file.txt  (case insesitive)
-grep -iw "is" file.txt (get full words, case insensitive)
-grep "regex" file.txt
-```
-
-### Pipe Grep
-```
-php -i | grep ini
-```
+# Networking
 
-# Reading Files
-***
-[(Back to Top)](#table-of-contents)
+## Addresses and Routes
 
-Without having to open a file you can simply read a part of it without `nano`, `pico, `vi`, or `vim`:
+```bash
+ip a                         # all addresses (replaces ifconfig)
+ip -4 a                      # IPv4 only
+ip r                         # routing table (replaces route -n)
+ip link                      # interface state
+ip -s link                   # with traffic counters
 ```
-cat file.txt            (view file contents)
-tail file.txt           (view end of file contents)
-tail -n20 file.txt      (view top 20 lines)
-tail -f filetxt         (follow a filename keep updating)
-head file.txt           (view top of file contents)
-head -n20 file.txt      (view top 20 lines)
-```
-
-# Downloading Files
-***
-[(Back to Top)](#table-of-contents)
-
-### Using Wget
-```
-wget http://file.com/something.txt                (Download a file locally)
-wget -O newname.txt http://file.com/something.txt (Download file locally w/new name)
-```
-
-You can also use `SCP`, yet the above are easier for non-SSH connections.
-
-### Using cURL
-```
-curl -O http://file.com/something.txt               (Download a file locally)
-curl -o newname.txt http://file.com/something.txt   (Download file locally w/new name)
-curl -O http://url_1 -O http://url_2                (Download multiple files)
-```
-
-# Compressing and Uncompressing Files
-***
-[(Back to Top)](#table-of-contents)
-
-To Compress a file you can use a variety of tools. You can type `man gzip` to see the full manual and line of commands, and use `esc` + `:x` and `ENTER` to exit from the Manual (It usually uses the Vi editor).
-
-Most often in the Linux word you use and create `*.tar.gz` files, it has the most options. Whatever you prefer is up to you.
-
-What the flags often stand for:
-- `-c` is create
-- `-f` is file
-- `-k` is for Keep
-    - `gzip` & `bzip2` will remove the original file once compressed
-    -  Or they will remove the `.gz` when decompressing is done
-- `-r` is recursive (for gzip and zip)
-- `-v` is verbose (show details of what's happening)
-- `-z` is for tar to gzip as well
-- `--exclude='file'` is for tar (+gz if needed) to exclude certain files)
-
-###  Compressing Files
-Note: You can compress more than one file at a time eg: `bzip2 file1.txt file2.txt file3.txt`
-
-```
-gzip -vk file.txt                   (Creates file.txt.gz)
-bzip2 file.txt                      (Creates  file.txt.bz2)
-tar -cvf file.tar file.txt          (Creates tar)
-tar -czvf file.tar.gz file.txt      (Creates tar.gz)
-zip filename.zip file.txt           (Creates filename.zip)
-zip -r folder.zip path/to/folder    (Creates  folder.txt.bz2)
-```
-
-Include/Exclude a few files:
-```
-; Exclude certain files
-tar -czvf file.tar.gz <directory>/ --exclude='*.jpg' --exclude='bigfile.sql'
-
-; Include one file type
-tar -czvf file.tar.gz <directory>/*.sh
 
-; Include multiple files types
-tar -czvf file.tar.gz `find <directory> | grep '.sh\|.py'`
-```
+## Ports and Connections
 
-### Decompressing Files
-To Uncompress we use similar commands for most of them
-```
-gunzip -dvk file.txt.gz
-gzip -dvk file.txt.gz       (Same as above)
-bzip2 -d file.txt.bz2
-tar -xvf file.tar
-tar -zxvf file.tar.gz
-unzip test.zip
+```bash
+sudo ss -tulpn               # listening TCP/UDP sockets and their processes
+ss -tan state established    # established TCP connections
+ss -s                        # summary counts
+sudo lsof -i :22             # whatever is on port 22
 ```
 
-# SCP
-***
-[(Back to Top)](#table-of-contents)
+## DNS
 
-### Download from server to local
+```bash
+dig example.com              # A record
+dig +short example.com
+dig MX example.com
+nslookup example.com         # older, still common
+resolvectl status            # which DNS servers systemd-resolved uses
 ```
-scp root@server.com:/path/to/file.txt file.txt
-```
-
-### Upload from local to server
-```
-scp file.txt root@server.com:/path/to/file.txt
-```
 
-# SSH
-***
-[(Back to Top)](#table-of-contents)
+## Downloading Files
 
-### Connecting to a server
-```
-ssh name@server.com  (default port is 22)
-ssh name@server.com -p 8000 (connect to specific port)
-ssh name@server.com -i ~/.ssh/rsa_key.pub (connect with ssh key)
+```bash
+wget https://example.com/file.tar.gz
+wget -O newname.tar.gz https://example.com/file.tar.gz
+curl -O https://example.com/file.tar.gz          # keep remote name
+curl -o newname.tar.gz https://example.com/file.tar.gz
+curl -I https://example.com                      # headers only
+curl -fsSL https://example.com/install.sh | bash # inspect before you run
 ```
 
-### .SSH Permissions
+## Wi-Fi and Connections
 
-These are safe permissions to use for SSH
+```bash
+nmcli device status
+nmcli device wifi list
+nmcli device wifi connect "<SSID>" password "<password>"
+nmcli connection show
+sudo nmcli connection up "<name>"
+nmcli radio wifi off
 ```
-chmod 700 ~/.ssh
-chmod 644 ~/.ssh/id_rsa.pub
-chmod 600 ~/.ssh/id_rsa
-
-# Put your pubkeys (one per line) for SSH login
-chmod 600 ~/.ssh/authorized_keys
-```
 
+## Netplan
 
-### Using the Config
-You can also create a `~/.ssh/config` file and store entries such as:
-```
-Host aws
-Hostname ec2-50-50-130-50.compute-1.amazonaws.com
-Port 22
-Identityfile ~/.ssh/id_rsa
-User myusername
-
-Host my-vps
-Hostname 50.50.130.50
-Port 22
-User root
-```
+Ubuntu configures networking through YAML files in `/etc/netplan/`.
 
-You can then simply type:
+```yaml
+# /etc/netplan/01-netcfg.yaml
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: false
+      addresses: [192.168.1.50/24]
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses: [1.1.1.1, 9.9.9.9]
 ```
-ssh aws
-ssh my-vps
-```
 
-### SSH to PEM
-Sometimes you may need a `PEM` format SSH Key. You can easily add this alongside your other SSH keys.
-```
-openssl rsa -in ~/.ssh/keyname_rsa -outform pem > keyname_rsa.pem
-chmod 700 keyname_rsa.pem
+```bash
+sudo netplan try             # apply with automatic rollback on failure
+sudo netplan apply
 ```
 
-# Firewall
-***
-[(Back to Top)](#table-of-contents)
+## Firewall (ufw)
 
-A firewall prevents unauthorized access to your machine, you should use `UFW` (Uncomplicated Firewall). You must always run this with `sudo`. If you don't have UFW installed, run:
-
-```
-sudo apt-get install ufw
-```
-
-### UFW Status
-To see the Firewall Status run one of these:
-```
-sudo ufw status
+```bash
+sudo apt install ufw
 sudo ufw status verbose
-```
-
-### UFW Enable/Disable
-```
-sudo ufw enable
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow ssh           # or: allow 22/tcp
+sudo ufw allow 80,443/tcp
+sudo ufw allow from 192.168.1.0/24 to any port 22
+sudo ufw enable              # prompts about disrupting existing ssh
 sudo ufw disable
 ```
 
-### UFW Example Customization
-Please do not do this unless you know what you are doing.
-
-You could start out with blocking all incoming connections.
-```
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
-```
-
-Then we allow only what we want
-```
-sudo ufw allow ssh
-sudo ufw allow http
-sudo ufw allow https
-sudo ufw allow ftp
-```
-
-These are the same as:
-```
-sudo ufw allow 22   # same as ssh
-sudo ufw allow 80   # same as http
-sudo ufw allow 443  # same as https
-```
-
-### UFW More Options
-
-If SSH was on port `3333` rather than the default `22` you would do:
-```
-sudo ufw allow 3333/tcp
-```
-
-Some more options:
-
-```
-sudo ufw allow 25 # SMTP
-sudo ufw allow 110 # POP3
-sudo ufw allow 995 # POP3S
-sudo ufw allow 143 # IMAP
-sudo ufw allow 993 # IMAPS
-sudo ufw allow 3306 # MySQL
-sudo ufw allow 5432 # Postgres
-sudo ufw allow from 192.168.255.255 # Custom IP Address
-```
-
-### UFW Deleting Rules
-Easily delete named rules
-```
-sudo ufw delete allow ssh
-```
-
-Delete rules that are numbered
-```
-sudo ufw status numbered
-sudo ufw delete [number]
-```
-
-### UFW Reset Rules
-```
+**Removing rules**
+```bash
+sudo ufw delete allow 80/tcp
+sudo ufw status numbered     # then: sudo ufw delete <number>
 sudo ufw reset
 ```
 
-# Regex
-***
+> If you change your SSH port, allow the new port *before* enabling ufw or you will lock yourself out.
+
 [(Back to Top)](#table-of-contents)
 
-Regex stands for Regular Expression. It's used for locating or replacing files or
-strings of text. It is used all the time. These can be used in Linux itself and programming
-languages.
+---
 
-```
-; Symbolism
-; ------------------
-()          (captures groups)
-[]          (set)
-{}          (quantifier)
-?           (optional, matches 0 or 1 character)
-*           (matches 0 or more characters)
-.           (match any character)
-+           (match one or more character)
-\           (escape character)
-!           (false, is not)
-^           (starts with)
-$           (ends with)
-|           (or statement, eg: (jesse|dan|jenkins) )
+# Services, Timers and Logs
 
-; Basic Primer
-; ------------------
-\w          (word)
-\W          (non-word)
-\s          (whitespace)
-\S          (non-whitespace)
-\d          (digit)
-\D          (non-digit)
-[ab]        (character set)
-[^ab]       (negated set)
-[a-m]       (range)
-(hello)     (group)
-(hello)+    (group, more than once)
+## systemctl
 
-; Groups
-; ------------------
-(hi)        (gets all "hi" occurances)
-(^hi)       (gets all text starting with "hi")
-(es$)       (gets all text ending with "es")
-(hi)\1      (gets the first occurance of "hi")
+`systemd` is the init system on every current Ubuntu release. `service` still works as a compatibility shim, but `systemctl` is the real interface.
 
-; Flags
-; ------------------
-/i          (case insensitive)
-/g          (global)
-/m          (multiline)
-
-; Escaped Characters
-; ------------------
-; Since characters such as ".", "+", etc are actual Regex pattern makers, if you
-; need to check your content for the literal item you must escape them.
-\.          (matches . character)
-\+          (matches + character)
-\?          (matches ? character)
-\*          (matches * character)
-\^          (matches ^ character)
-\$          (matches $ character)
-\[          (matches [ character)
-\(          (matches ( character)
-
-\t          (matches tab character)
-\n          (matches newline)
-\r          (matches return carriage)
-\0          (matches NULL character)
-\\          (matches \ character)
-\/          (matches / character)
+```bash
+systemctl status <unit>              # state, recent log lines
+sudo systemctl start <unit>
+sudo systemctl stop <unit>
+sudo systemctl restart <unit>
+sudo systemctl reload <unit>         # re-read config without dropping connections
+sudo systemctl enable <unit>         # start at boot
+sudo systemctl enable --now <unit>   # enable and start immediately
+sudo systemctl disable <unit>
+sudo systemctl mask <unit>           # prevent anything from starting it
 ```
 
-### Regex Examples
+**Inspecting units**
+```bash
+systemctl list-units --type=service --state=running
+systemctl list-unit-files --state=enabled
+systemctl list-units --failed
+systemctl cat <unit>                 # the unit file as loaded
+systemctl show <unit> -p MainPID
+systemctl daemon-reload              # after editing a unit file
+sudo systemctl edit <unit>           # drop-in override (preferred over editing)
 ```
-Put Examples here, like phones, names, etc..
+
+## journalctl
+
+```bash
+journalctl -u <unit>             # one service
+journalctl -u <unit> -f          # follow
+journalctl -u <unit> --since "1 hour ago"
+journalctl -b                    # this boot
+journalctl -b -1                 # previous boot
+journalctl -p err -b             # errors and worse, this boot
+journalctl --disk-usage
+sudo journalctl --vacuum-time=7d # keep only a week
+```
+
+## Timers
+
+Timers replace most cron jobs and log to the journal like any other unit.
+
+```bash
+systemctl list-timers --all
+sudo systemctl enable --now <name>.timer
+systemctl status <name>.timer
+```
+
+A timer needs a matching service unit (`<name>.service`) and a `<name>.timer`:
+
+```ini
+# /etc/systemd/system/backup.timer
+[Unit]
+Description=Run backup every hour
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+## cron
+
+```bash
+crontab -e                   # edit your crontab
+crontab -l                   # list it
+sudo crontab -u <user> -l    # another user's
+crontab -r                   # remove all your entries (no undo)
+```
 
 ```
+# m h dom mon dow  command
+*/10 * * * *  /usr/bin/php /srv/app.php >> /var/log/app.log 2>&1
+0 3 * * *     /usr/bin/rsync -a /data/ /backup/data/
+@reboot       /usr/local/bin/start-thing.sh
+```
 
-# MySQL
-***
+> cron runs with a minimal environment. Use absolute paths, and redirect output (`>> log 2>&1`) or you will never see the errors.
+
 [(Back to Top)](#table-of-contents)
 
-- `-u` is for User (default: root)
-- `-p` is for Password 
-- `-p password` is for password which skips the prompt (not recommended)
-- `-h` is for host (default: localhost)
-- `-port or -P` is for a port, default is 3306
-- `-f` will force SQL import and skips errors
-- `-v` will display verbose output
-- In the `mysql>` terminal you can get clean data by doing `\g`:
-    - `mysql> SELECT * FROM users LIMIT 10\g";`
+---
 
-### Connecting
-```
-mysql -u root -p (username, password prompt)
-mysql -u root -p -h localhost (username, password prompt, host)
-mysql -u root -p password -h localhost -P 3306
+# SSH and Remote Access
 
-; AWS Example (AWS Defaults to 3306 as most MySQL connections do)
-mysql -u username -p password -h myinstance.123456789012.us-east-1.rds.amazonaws.com
+## Connecting
+
+```bash
+ssh user@server
+ssh -p 2222 user@server              # non-default port
+ssh -i ~/.ssh/id_ed25519 user@server # specific key
+ssh -v user@server                   # verbose, for debugging
 ```
 
-### Exporting Database to SQL
-You can dump a single database easily:
-```
-mysqldump -u root -p DATABASE_NAME > file.sql
-```
-
-Or Dump all databases on your MySQL server with the `--all-databases` flag:
-```
-mysqldump -u root -p --all-databases > file.sql
+**Server side**
+```bash
+sudo systemctl status ssh
+sudo systemctl restart ssh
+sudo sshd -t                         # validate config before restarting
 ```
 
-### Importing SQL Files
-You can do this through the shell only, or MySQL, first is the shell:
-```
-mysql -u root DATABASE_NAME < path/to/file.sql
+`/etc/ssh/sshd_config` hardening basics: `PermitRootLogin no`, `PasswordAuthentication no`, `PubkeyAuthentication yes`.
+
+## Keys
+
+```bash
+ssh-keygen -t ed25519 -C "you@example.com"   # modern default
+ssh-copy-id user@server                      # install your public key
+ssh-add ~/.ssh/id_ed25519                    # load into the agent
 ```
 
-To continue when there are MySQL Errors use -f or --force below:
-```
-mysql -u root DATABASE_NAME < path/to/file.sql --force
-```
-
-To use a password, just pass in the -p flag and type it in after running:
-```
-mysql -u root -p DATABASE_NAME < path/to/file.sql --force
-```
-
-Second, you can do it through MySQL once you connect:
-```
-mysql> use DATABASE_NAME;
-mysql> source path/to/file.sql;
+**Permissions matter — ssh refuses loose keys**
+```bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
+chmod 600 ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/config
 ```
 
-### Exporting Compressed Database
-This will save a lot of space in this one liner:
-```
-mysqldump -u root -p DATABASE_NAME | tar -cvzf > output.sql.tar.gz
-mysqldump -u root -p DATABASE_NAME | gzip -v > output.sql.gz
-```
-
-### Importing Compressed Database
-Here is how you can import with the one liner:
-```
-mysql -u root -p DATABASE_NAME | tar -xzOf output.sql.tar.gz
-mysql -u root -p DATABASE_NAME | gunzip < output.sql.gz
-```
- 
-### Get Database Encoding
-```
-USE DATABASE_NAME;
-SELECT @@collation_database;
-```
-### Get Table Encoding
-```
-SELECT default_character_set_name FROM information_schema.SCHEMATA 
-WHERE schema_name = "TABLE_NAME";
+**PEM keys** (some cloud providers)
+```bash
+chmod 400 keyname.pem
+ssh -i keyname.pem ubuntu@ec2-host
 ```
 
-### Get Column Encoding
-Look at the collation table. Numeric fields won't have a collation.
+## The SSH Config File
+
+`~/.ssh/config` turns long host strings into short aliases:
+
 ```
-SHOW FULL COLUMNS FROM TABLE_NAME
+Host aws
+    HostName ec2-50-50-130-50.compute-1.amazonaws.com
+    User ubuntu
+    IdentityFile ~/.ssh/aws.pem
+    ServerAliveInterval 60
+
+Host vps
+    HostName 50.50.130.50
+    Port 2222
+    User root
 ```
 
-### Fix Broken Characters
+```bash
+ssh aws
+ssh vps
+```
 
-First, try this query without affecting anything to see:
-```
-SELECT CONVERT(BINARY CONVERT('Weâ€™re Here!' using latin1) using utf8);
-```
-That should fix the encoding problem.
+## scp and rsync
 
-To update a column:
+```bash
+# copy down / push up
+scp user@server:/path/file.txt ./file.txt
+scp ./file.txt user@server:/path/file.txt
+scp -r user@server:/path/dir ./dir
+
+# rsync: resumable, efficient, the better choice for anything large
+rsync -avz --progress ./dir/ user@server:/path/dir/
+rsync -avz --delete ./site/ user@server:/var/www/site/
 ```
-UPDATE TABLE_NAME SET COLUMN_NAME = CONVERT(BINARY CONVERT(COLUMN_NAME using latin1) USING utf8);
+
+> Trailing slashes matter in rsync: `dir/` copies the *contents*, `dir` copies the directory itself.
+
+[(Back to Top)](#table-of-contents)
+
+---
+
+# Archives and Compression
+
+```bash
+# tar (the standard)
+tar -czvf archive.tar.gz <dir>/          # create gzip-compressed
+tar -xzvf archive.tar.gz                 # extract
+tar -xzvf archive.tar.gz -C /target      # extract elsewhere
+tar -tzvf archive.tar.gz                 # list contents without extracting
+
+# exclude / include
+tar -czvf backup.tar.gz /srv --exclude='*.log' --exclude='node_modules'
+tar -czvf scripts.tar.gz $(find . -name '*.sh')
+
+# others
+gzip -k file.txt                 # file.txt.gz, keep original
+gunzip file.txt.gz
+zstd -19 file.tar                # much faster than gzip at similar ratios
+unzstd file.tar.zst
+zip -r archive.zip <dir>/
+unzip archive.zip -d /target
 ```
+
+| Flag | Meaning |
+|---|---|
+| `-c` | create |
+| `-x` | extract |
+| `-t` | list |
+| `-z` | gzip |
+| `-v` | verbose |
+| `-f` | file (must come last) |
+| `-k` | keep the source file |
+
+[(Back to Top)](#table-of-contents)
+
+---
 
 # Git
-***
-[(Back to Top)](#table-of-contents)
 
-### Populate a Repository
-You have to first create a repostory, through BitBucket, GitHub, GitLab, etc.
-```
+**Start and connect a repository**
+```bash
 git init
-touch README.md
-git remote add origin git@github.com/username/yourrepo.git
+git remote add origin git@github.com:username/repo.git
 git add .
-git commit -m "Starting with one file"
-git push origin master
-```
-### Add or Remove Files
-```
-git add file.txt
-git rm file.txt
+git commit -m "Initial commit"
+git push -u origin main
 ```
 
-### Ignoring files
-Create a `.gitignore` file, and place something like this in it:
+**Everyday loop**
+```bash
+git status
+git add <file>
+git add -p                       # stage hunks interactively
+git commit -m "message"
+git pull --rebase
+git push
 ```
-.tmp
-.py[co]
-.cache
+
+**Branches**
+```bash
+git switch -c feature            # create and switch
+git switch main                  # switch
+git branch -a                    # list local and remote
+git branch -d feature            # delete merged branch
+git push origin --delete feature
+```
+
+**Undo**
+```bash
+git restore <file>               # discard working-tree changes
+git restore --staged <file>      # unstage
+git commit --amend               # fix the last commit message/content
+git reset --soft HEAD~1          # undo the commit, keep changes staged
+git reset --hard HEAD            # discard everything uncommitted (destructive)
+git reflog                       # recover from almost any mistake
+```
+
+**Tags**
+```bash
+git tag -a v1.0 -m "Release 1.0"
+git push origin v1.0
+git tag -d v1.0                          # local
+git push origin :refs/tags/v1.0          # remote
+```
+
+**Inspect and clean**
+```bash
+git log --oneline --graph --decorate -20
+git show <commit>
+git diff                         # unstaged
+git diff --staged
+git blame <file>
+git fetch --prune                # sync remote refs, drop deleted branches
+git gc --prune=now               # shrink a bloated .git
+```
+
+**Pull one file from another branch**
+```bash
+git switch main
+git restore --source=feature -- path/to/file.txt
+```
+
+**Ignoring files** — `.gitignore`:
+```
+node_modules/
+*.log
+.env
+__pycache__/
 .DS_Store
 ```
 
-### Create a Branch
-Branches are used like when you don't want to ruin a main branch with working code.
+[(Back to Top)](#table-of-contents)
 
-```
-git checkout -b develop
-git push origin develop
-```
-
-### Switch Branches
-```
-git checkout master
-git checkout develop
-```
-
-### Pull One File From Another Branch
-If you were on your `master` branch and only wanted to pull a single file from `develop` branch, you can do this:
-```
-; Make sure you're on the branch you want to pull into
-git checkout master
-
-; Pull a single file into master from develop
-git checkout develop -- relative/path.txt
-
-; Continue by comitting and pushing to master
-```
-
-### Create a Tag
-Tags create a snapshots of current code, you may name it as a version such as `1.0.1` and it produces a `tar.gz` and `zip` format for downloads.
-```
-git tag -a 1.0
-git tag -a 1.0 -m "Optional Message"
-git push --tags
-```
-
-### Remove a Tag
-This will remove a tag from the Git host.
-```
-git tag -d 1.0
-git push origin :refs/tags/1.0
-```
-
-### Clone a Respository
-```
-git clone git@github.com/username:your_repo.git
-```
-
-Clone into current directory
-```
-git clone git@github.com/username:your_repo.git .
-```
-### Current Status
-```
-git status
-```
-
-### Commit Log and Show
-To see log data and more details use the short or long commit ID.
-```
-git log
-git show eb7c86a5fbdc6c64df608f4c143c2718a100983b
-```
-
-### Reset Hard
-This will reset your repository to the last revision and undo everything, use with caution.
-```
-git reset --hard HEAD
-```
-
-### Prune
-Removes cached items no longer read by git
-```
-git prune
-```
+---
 
 # Docker
-***
+
+If Docker is not installed, use the official convenience script or the apt repository at [docs.docker.com/engine/install/ubuntu](https://docs.docker.com/engine/install/ubuntu/). On a desktop, `sudo usermod -aG docker $USER` lets you skip `sudo` (log out and back in).
+
+**Concepts:** an *image* is a blueprint, a *container* is a running instance, a *volume* persists data, and a *registry* stores images.
+
+```bash
+docker run hello-world                       # smoke test
+docker images                                # local images
+docker ps                                    # running containers
+docker ps -a                                 # including stopped
+docker pull ubuntu:24.04
+```
+
+**Run**
+```bash
+docker run -it ubuntu:24.04 bash             # interactive shell
+docker run -d --name web -p 8080:80 nginx    # detached, port mapped
+docker run -d -v /srv/data:/data -e TZ=UTC alpine sleep infinity
+```
+
+**Inside a running container**
+```bash
+docker exec -it web bash
+docker logs -f web
+docker stats
+```
+
+**Stop and remove**
+```bash
+docker stop web
+docker rm web
+docker rm $(docker ps -aq -f status=exited)  # bulk remove stopped
+docker rmi <image>
+```
+
+**Build**
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["python", "app.py"]
+```
+
+```bash
+docker build -t myapp:1.0 .
+docker tag myapp:1.0 username/myapp:1.0
+docker push username/myapp:1.0
+```
+
+**Compose** (v2 is built in — `docker compose`, not `docker-compose`)
+
+```yaml
+# compose.yaml
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: example
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+```
+
+```bash
+docker compose up -d
+docker compose ps
+docker compose logs -f
+docker compose down            # add -v to also drop volumes
+```
+
+**Reclaim space**
+```bash
+docker system df
+docker system prune -af        # removes unused images, containers, networks
+docker volume prune
+```
+
 [(Back to Top)](#table-of-contents)
 
-To install visit [https://docs.docker.com/engine/installation/linux/ubuntulinux/](https://docs.docker.com/engine/installation/linux/ubuntulinux/)
-- **Images**: (Blueprints of an application)
-    - **Image BASE**: No parent Image (An OS)
-    - **Image CHILD**: Builds on a Base Image (Eg: Webserver, MySQL)
-- **Containers**: Created from an IMAGE and run an application.
-- **Docker Daemon**: Background service that builds, runs, and does everything.
-- **Docker Client**: Allows us to interact with the Docker Daemon.
-- **Docker Hub**: A registry of images (Like: npmjs, pip, packagist, bower)
+---
 
-### Docker Compose
-This is a great utility that makes managing docker easier from a `docker-compose.yml` file, you should install this after playing around with the below options. See: [https://docs.docker.com/engine/installation/linux/ubuntulinux/](https://docs.docker.com/engine/installation/linux/ubuntulinux/)
-```
-docker-compose up
-open http://localhost:3000
+# Databases
+
+## MySQL and MariaDB
+
+```bash
+mysql -u root -p                          # prompt for password
+mysql -u user -p -h host -P 3306 dbname
 ```
 
-### Test Box Run
-This is a sample box to test once you installed docker
-```
-dock pull busybox
-docker images
-docker run busybox "Hi from the box"
+Flags: `-u` user (default root), `-p` prompt for password, `-h` host (default localhost), `-P` port (default 3306).
+
+**Dump and restore**
+```bash
+mysqldump -u root -p --single-transaction dbname > dbname.sql
+mysqldump -u root -p --all-databases > all.sql
+
+mysql -u root -p dbname < dbname.sql
+mysql -u root -p --force dbname < dbname.sql     # continue past errors
 ```
 
-### See Running Containers
-```
-docker ps (running containers)
-docker ps -a (see all containers that ran)
+**Compressed, in one line** (note the `>` — the original of this cheat sheet was missing it)
+```bash
+mysqldump -u root -p --single-transaction dbname | gzip > dbname.sql.gz
+mysqldump -u root -p --single-transaction dbname | zstd -19 > dbname.sql.zst
+
+gunzip < dbname.sql.gz | mysql -u root -p dbname
 ```
 
-### Run Container Interactively
-This allows you to get inside the container
-```
-docker run -it busybox sh (interactive)
-```
-
-
-### Remove Container
-Removes a CONTAINER, not an IMAGE
-
-```
-docker ps -a
-docker rm <CONTAINER ID>
+**Inside the shell**
+```sql
+SHOW DATABASES;
+USE dbname;
+SHOW TABLES;
+SOURCE /path/to/file.sql;
 ```
 
-### Bulk Remove Containers
-You can remove containers based on their status in bulk, eg:
-```
-docker rm $(docker ps -a -q -f status=exited)
-docker rm $(docker ps -a -q -f status=created)
-```
-
-### Webserver Test Image
-This will download the IMAGE and run it if it doesn't exist
-```
-docker run prakhar1989/static-site
+**Character sets and collation**
+```sql
+SELECT @@character_set_database, @@collation_database;
+SHOW FULL COLUMNS FROM table_name;          -- collation per column
+SHOW CREATE TABLE table_name;
 ```
 
-This doesn't expose ports for us to use, so we do the following:
-```
-docker run -d -P --name static-site prakhar1989/static-site
-```
-
-- `-d` detaches terminal so we can run commands in our terminal
-- `-P` publishes all exposed ports to random ports
-
-By doing the above command we are given random ports, eg:
-```
-  443/tcp -> 0.0.0.0:32768
-  80/tcp -> 0.0.0.0:32769
+Fix mojibake (`Weâ€™re` → `We’re`) — test before updating:
+```sql
+SELECT CONVERT(BINARY CONVERT('Weâ€™re here!' USING latin1) USING utf8mb4);
+UPDATE table_name SET column_name = CONVERT(BINARY CONVERT(column_name USING latin1) USING utf8mb4);
 ```
 
-Your ports may be different, you can use specific ports with a lowercase `-p`:
-```
-docker run -p 8888:80 prakhar1989/static-site
+## PostgreSQL
+
+```bash
+sudo -u postgres psql                     # local superuser shell
+psql -h host -U user -d dbname
+
+pg_dump -U user dbname > dbname.sql
+pg_dump -U user -Fc dbname > dbname.dump  # custom format
+psql -U user dbname < dbname.sql
+pg_restore -U user -d dbname dbname.dump
 ```
 
-### Stop Container
-```
-docker stop static-site
-```
-
-### Get New Docker Image
-This would be a docker BASE IMAGE
-```
-docker pull ubuntu:14.04
+```sql
+\l            -- list databases
+\c dbname     -- connect
+\dt           -- list tables
+\d table      -- describe table
+\q            -- quit
 ```
 
-### Create Docker Image
-This is a flask Example using a Python-3 Base IMAGE
-
-- Create `requirements.txt` and just put `flask`
-- Create an `app.py`
-- Use the following sample code in `app.py`:
-
-```
-from flask import Flask
-app = Flask(__name__)
-
-@app.route('/')
-def hello_world():
-    return 'Hello, World!'
-```
-
-- Create a docker file, title it `Dockerfile`
-- Enter the following
-
-```
-FROM python:3-onbuild
-EXPOSE 5000
-CMD ["python", "./app.py"]
-```
-
-Now build the image
-
-```
-docker build -t boyus .
-docker images
-```
-
-### Remove Docker Image
-Get a list of images, then just delete by image id with `rmi` aka `remove image`:
-```
-docker images
-docker rmi <IMAGE ID>
-```
-
-
-### Pushing Images
-You need a repository at docker.io to push this, or probably some private hosting.
-```
-docker push boyus
-```
-
-
-# Installing GUI's
-***
 [(Back to Top)](#table-of-contents)
 
-Linux has a lot of GUI's and you are not limited to what you get. I'll list a few popular ones with the installation instructions in Ubuntu. You can have as many GUI options as you like, just change the default at the login screen.
+---
 
-> Tip: After you install, logout and in the login menu or the top right you can select what GUI you want to login with. Whenever you install a new GUI you can select a Display Manager, I recommend using `lightdm`. 
+# Bash and Scripting
 
---
-
-### Unity
-
-[**Unity Website**](https://unity.ubuntu.com/)
-
-```
-Installed in Ubuntu 12+ by Default (`ubuntu-desktop`)
-```
-
-### XUbuntu
-
-[**XUbuntu Website**](https://xubuntu.org/)
-
-```
-; Install:
-sudo apt-get install xubuntu-desktop
-
-; Remove: 
-sudo apt-get remove xubuntu-desktop
+**Environment**
+```bash
+echo $PATH
+env                          # all variables
+export NAME=value            # set for this shell and children
+unset NAME
+printenv NAME
 ```
 
-### Cinnamon (Linux Mint)
-
-[**Linux Mint Website**](https://www.linuxmint.com/)
-
-```
-; Install:
-sudo add-apt-repository ppa:moorkai/cinnamon
-sudo apt-get update && sudo apt-get install cinnamon
-    
-; Remove
-sudo ppa-purge ppa:moorkai/cinnamon
+**Add a directory to PATH** — in `~/.profile` or `~/.bashrc`:
+```bash
+if [ -d "$HOME/bin" ] ; then
+  PATH="$HOME/bin:$PATH"
+fi
 ```
 
+Login shells read `~/.bash_profile`, then `~/.bash_login`, then `~/.profile`; interactive non-login shells read `~/.bashrc`. Put aliases and prompt tweaks in `~/.bashrc`.
 
-### GNOME
-
-[**GNOME Website**](https://www.gnome.org)
-
-This has been one of the all time most popular GUI's for Linux ever made, in particular the `gnome-classic`.
-
-```
-; Install:
-sudo apt-get install ubuntu-gnome-desktop    (For legacy gnome use you can use gnome-shell, this install both)
-
-; Remove: 
-sudo apt-get remove ubuntu-gnome-desktop     (Removes gnome-shell as well)
+**Script skeleton**
+```bash
+#!/usr/bin/env bash
+set -euo pipefail            # exit on error, unset var, failed pipe
 ```
 
-> Gnome3 has been my favorite GUI due to how I can customize it. However, for unknown reasons I have issues running only Gnome3 in VMWare Workstation 11. It works fine as a complete install. 
- 
-Noteworthy: Visit [Gnome Shell Extensions](https://extensions.gnome.org/) to customize anything you want. Make sure to use Firefox.
-
-
-### KDE
-
-[**KDE Website**](https://www.kde.org/)
-
-This is a very popular GUI for people that are used to Windows Desktops.
-
-```
-; Install:
-sudo add-apt-repository ppa:kubuntu-ppa/backports
-sudo apt-get update && sudo apt-get dist-upgrade
-sudo apt-get install kubuntu-desktop
-    
-; Remove: 
-sudo apt-get remove kubuntu-desktop
+```bash
+chmod +x script.sh
+./script.sh
+bash -x script.sh            # trace execution
 ```
 
-### LXQT
-
-[**LXQT Website**](http://lxqt.org/)
-
-```
-; Install:
-sudo apt-get install lxqt
-; Remove: 
-sudo apt-get remove lxqt
-```
-
-### Pantheon (ElementaryOS)
-
-[**Elementary OS Website**](https://elementary.io/) 
-
-For the best stability I use Elementary OS which is based off of Ubuntu.
-
-```
-; Install:
-sudo add-apt-repository ppa:elementary-os/stable
-sudo apt-get update
-sudo apt-get install elementary-desktop
-
-; Remove: 
-sudo apt-get remove elementary-desktop
+**Redirection**
+```bash
+command > file               # stdout to file (overwrite)
+command >> file              # append
+command 2> errors.log        # stderr only
+command > all.log 2>&1       # stdout and stderr
+command &> all.log           # bash shorthand for the above
+command < input.txt
 ```
 
-### XFCE
-
-[**XFCE Website**](http://www.xfce.org/)
-
+**Exit codes and conditionals**
+```bash
+echo $?                      # exit status of the last command
+command && echo ok           # run only on success
+command || echo failed       # run only on failure
 ```
-; Install:
-sudo apt-get install xfce4
 
-; Remove: 
-sudo apt-get remove xfce4
+| Code | Meaning |
+|---|---|
+| `0` | success |
+| `1` | general error |
+| `2` | misuse of shell builtin |
+| `126` | found but not executable |
+| `127` | command not found |
+| `130` | terminated by Ctrl+C |
+
+**History and shortcuts**
+```bash
+history | tail -20
+!!                           # repeat the last command
+sudo !!                      # repeat it with sudo
+!$                           # last argument of the previous command
+Ctrl+R                       # reverse search history
+Ctrl+A / Ctrl+E              # start / end of line
+Ctrl+U / Ctrl+K              # delete to start / end of line
+Ctrl+L                       # clear screen
 ```
+
+**Shell completion** lives in `/usr/share/bash-completion/completions/` and `/etc/bash_completion.d/`:
+```bash
+sudo apt install --reinstall bash-completion
+```
+
+[(Back to Top)](#table-of-contents)
+
+---
+
+# Security and Updates
+
+```bash
+sudo apt update && sudo apt upgrade
+sudo apt install unattended-upgrades
+sudo dpkg-reconfigure --priority=low unattended-upgrades   # enable auto security updates
+systemctl status unattended-upgrades
+
+sudo ufw status verbose        # firewall state
+sudo apt install fail2ban      # block repeated SSH failures
+sudo fail2ban-client status sshd
+```
+
+**Check who can log in**
+```bash
+getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 {print $1}'
+sudo awk -F: '$3 >= 1000 && $7 !~ /(nologin|false)/ {print $1, $7}' /etc/passwd
+sudo last -a | head           # recent logins
+sudo lastb                    # failed logins
+```
+
+**File integrity quick checks**
+```bash
+sha256sum <file>
+sha256sum -c checksums.txt
+```
+
+[(Back to Top)](#table-of-contents)
+
+---
 
 # Troubleshooting
-***
+
+**See what failed at boot**
+```bash
+systemctl --failed
+journalctl -b -p err
+dmesg -T | tail -50
+```
+
+**A disk is full but `du` doesn't show it** — deleted files still held open:
+```bash
+sudo lsof +L1 | head
+sudo systemctl restart <service>
+```
+
+**Nothing listens on the port you expect**
+```bash
+sudo ss -tulpn | grep <port>
+sudo ufw status
+```
+
+**Permission denied on a mounted drive**
+```bash
+findmnt /mnt/usb                 # check uid/gid options
+sudo chown -R $USER:$USER /mnt/usb
+```
+
+**Stuck at a login loop** (desktop)
+
+Switch to a TTY with `Ctrl+Alt+F3`, log in, then check:
+```bash
+ls -ld /tmp                              # must be drwxrwxrwt root root
+ls -lta ~ | grep .Xauthority             # must belong to your user
+cat ~/.xsession-errors
+sudo chown $USER:$USER ~/.Xauthority
+sudo dpkg-reconfigure lightdm
+sudo apt install --reinstall ubuntu-desktop
+```
+
+Reboot after fixing — logging in without a reboot often masks an unfixed problem.
+
+**APT broke the desktop environment**
+```bash
+sudo apt install ubuntu-desktop
+sudo apt --fix-broken install
+```
+
 [(Back to Top)](#table-of-contents)
 
-Sometimes the system has problems, seldmoly but I'll list things that helped me fix rare occasions.
+---
 
-### Ubuntu Infinite Login
-When you try to login to Ubuntu and it relogs you back into the login screen, this is an infinite loop. The only way I was able to fix it depsite all the guides was combining a few of these together for Ubuntu 16.04. 
+# Quick Reference
 
-If you are using Gnome as I do, I would jump down to the **Apt Auto Remove Problem** in the list.
-
-The first step is to login to a terminal.
-
+**Layout**
 ```
-CTRL + ALT + F1  (Or F3)
+/            root of the filesystem
+/etc         configuration files
+/home        user home directories
+/var         variable data (logs, databases, web roots)
+/var/log     system logs
+/tmp         temporary, cleared on reboot
+/usr/bin     most executables
+/opt         optional third-party software
+/mnt, /media mount points
 ```
 
-Next, Login as your user who must be able to run `sudo`.
+**Special device files**
+```
+/dev/null      discard everything written
+/dev/zero      infinite zero bytes
+/dev/random    random data (blocking)
+/dev/urandom   random data (non-blocking)
+```
 
-- **Temp Folder Permissions**
-  - `ls -ld /tmp` should have these permission exactly as: `drwxrwxrwt`
-  - The user:group must be `root:root` on `/tmp`.
-  - To Fix: `sudo chmod a+wt /tmp`
-- **Xauthority Ownership**
-  - `ls -lta | grep .Xa` should be owned by your user, for example `jesse jesse`
-   - If it is `root root` or anything than your user/group it's wrong.
-   - To Fix: `sudo chown jesse:jesse .Xauthority`
-- **Xsession Errors**
-  - This is just to make sure there are no syntax errors for your reference:
-    - To Check: `cat ~/.xsession-errors`
-    - You don't need to do anything if there are syntax errors, we will move the file.
-- **Try Moving XAuthority**
-  - Sometimes it's as easy to moving Xauthority so a new is generated at login.
-  - To Fix: `sudo ~/.Xauthority ~/.Xauthority.bkup`
-- **Try Reconfiguring LightDM**
-  - Fix: `dpkg-reconfigure lightdm`, then select lightdm in the menu
-  - Lastly restart lightdm: `sudo service lightdm restart`
-- **Apt Auto Remove Problem**
-  - I read that it's possible `apt-autoremove` may accidentally remove `xubuntu-desktop`, `ubuntu-desktop` and LightDM reports no errors.
-    - The `ubuntu-desktop` will load the Unity interface
-    - The `xubuntu-desktop` will load a different interface I'm not familiar with.
-    - To Fix: `sudo apt-get install xubuntu-desktop ubuntu-desktop`
-  - **If you are using Gnome**, try following the post at [OMGUbuntu](http://www.omgubuntu.co.uk/2016/05/install-gnome-3-20-ubuntu-16-04-lts)
-    - After the Above Try: `sudo apt-get autoremove gnome-software && sudo apt-get install gnome-software`
-    - I was able to get Gnome-Classic working but not Gnome.
-- **How to Ensure it Works**
-  - You might be able to login after one of the steps above if you don't reboot. However, to be certain, you want to reboot to ensure it is fixed, otherwise you'll be doing this over and over.    
-    
+**Keyboard**
+| Shortcut | Action |
+|---|---|
+| `Ctrl+C` | interrupt |
+| `Ctrl+Z` | suspend (`fg` to resume) |
+| `Ctrl+D` | end of input / log out |
+| `Ctrl+L` | clear screen |
+| `Ctrl+R` | search history |
+| `Ctrl+Alt+F3` | switch to TTY |
+| `:q` / `:wq` | quit / save and quit in vim |
+
+**Short flags worth knowing:** `-h` human readable, `-r` recursive, `-f` force/follow, `-v` verbose, `-n` numeric/line count, `-l` long/ list.
+
+[(Back to Top)](#table-of-contents)
+
+---
+
 # Linux Facts
-***
-[(Back to Top)](#table-of-contents)
 
-- **Linux Versions** refers to The Kernel which ties the OS together.
-- **Linux Distributions** are the named Linux "Flavors" below.
-  - **Debian**
-    - **Linux Mint** (LMDE) forked from Debian
-    - **Ubuntu** forked from Debian
-      - **Elementary OS** forked from Ubuntu
-      - **Linux Mint** forked from Ubuntu
-      - **Kubuntu** forked from Ubuntu
-  - **Fedora**
-    - **Red Hat Enterprise Linux** (RHEL) forked from Fedora
-      - **CentOS** forked from RHEL (Community Edition of RHEL)
-  - **Gentoo**
-- ..And many others. Debian -> Ubuntu has been the most popular.
+- **Linux** strictly means the kernel — the core that talks to hardware.
+- A **distribution** bundles that kernel with userland tools, a package manager, and defaults.
+- **Debian** is the ancestor of Ubuntu; Ubuntu is the ancestor of Linux Mint, Kubuntu, Xubuntu, Elementary OS, Pop!_OS and others.
+- **Fedora** → **RHEL** → **CentOS Stream** / **Rocky** / **AlmaLinux** is the Red Hat lineage.
+- **Arch** and **Gentoo** are rolling/source-based and expect more manual setup.
+- Ubuntu releases an **LTS every two years** (`.04` of even years), supported for 5 years of standard updates — 24.04 LTS and 26.04 LTS are the current LTS lines.
+- Package counts, not marketing, decide whether a guide is current: if a doc says `ifconfig`, `service`, or Ubuntu 16.04, treat it as historical.
+
+[(Back to Top)](#table-of-contents)
